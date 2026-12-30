@@ -22,5 +22,27 @@ services:
     ports:
       - "6379:6379"
 
+  backend:
+    build: ./backend
+    container_name: idmgs_backend
+    environment:
+      MANAGEMENT_DATABASE_URL: postgresql+psycopg://idmgs:idmgs_password@postgres:5432/idmgs_management
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  frontend:
+    build: ./frontend
+    container_name: idmgs_frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
 volumes:
   pgdata:
